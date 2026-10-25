@@ -182,6 +182,7 @@ curl --request POST \
         "plugins": {}
     },
     "delay": 0,
+    "debounce": 0,
     "strm": {
         "media_ext": [
             "mp4",
@@ -207,6 +208,7 @@ curl --request POST \
 | `task.keep_local_asset` | 可选，同步生成时保留本地刮削         |
 | `task.plugins`          | 可选，任务调用插件的参数字典         |
 | `delay`                 | 可选，收到 hook 后延迟执行的秒数     |
+| `debounce`              | 可选，同一任务同一路径任务防抖秒数     |
 | `strm`                  | 可选，STRM 设置字典                  |
 
 可选参数未提供时，默认按系统和任务设置中的值执行。
