@@ -2,6 +2,13 @@
 
 SmartStrm 主要通过 Docker 镜像分发，支持 Linux 与所有常见的 NAS 系统（群晖、fnOS、Unraid、绿联、极空间等）。
 
+> [!TIP] 💡 提示
+> 你可以使用 AI 智能体来辅助了解本项目。
+> ```
+> 阅读 SmartStrm 文档，指引我快速上手
+> https://smartstrm.github.io/llms.txt
+> ```
+
 ## 部署命令
 
 推荐使用 Compose 部署方式，方便后续更新与路径管理。
