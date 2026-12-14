@@ -81,6 +81,8 @@ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock containrrr/watchtow
 | `TASKLOG_MAX_LINES` | `1000`     | 任务日志保存行数 |
 | `ENABLE_IPV6`       | `true`     | 启用 IPv6 支持   |
 | `LOGIN_ENTRY`       | `login`    | 安全登录入口     |
+| `PUID`              | `0`        | 容器运行用户 UID |
+| `PGID`              | `0`        | 容器运行用户 GID |
 
 ## 其他版本
 
