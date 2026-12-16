@@ -1,66 +1,35 @@
 <script setup>
-// 静态长页首页：与文档站统一风格，复用 VitePress 默认导航栏与主题切换，
-// 配色使用 --vp-c-* 变量自动适配日 / 夜模式。
-// 保留三大核心价值（零压力 / 不等待 / 不转圈）的 SVG 原理动画，
-// 去掉全屏幻灯片的锁滚动 / 转场 / 圆点导航 / 页码等装饰机制。
+// 静态长页首页：复用 VitePress 导航栏与主题切换，配色走 --vp-c-* 变量。
+// 保留三大核心价值（零压力 / 不等待 / 不转圈）的 SVG 原理示意。
 import { onMounted, onBeforeUnmount, ref } from 'vue'
 
-// 返回顶部按钮显隐
 const toTop = ref(false)
+
 const onScroll = () => {
-  toTop.value = window.scrollY > 400;
-
-  // 给 VPNavBar 添加 home 类，使其应用原生透明
-  const navBar = document.querySelector('.VPNavBar.top')
-  if (navBar) {
-    navBar.classList.add('home')
-  }
-  // 隐藏回顶导航栏
+  toTop.value = window.scrollY > 480
+  // 首页顶部导航透明，不显示分隔线
+  document.querySelector('.VPNavBar.top')?.classList.add('home')
   const localNav = document.querySelector('.VPLocalNav.empty.fixed')
-  if (localNav) {
-    localNav.style.display = 'none'
-  }
+  if (localNav) localNav.style.display = 'none'
 }
-const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 
-// 302 流程图：滚动进入视口时为节点 SVG 注入 .in 触发首轮动画（dot/canvas 的
-// infinite 动画本就自驱，这里仅做一次轻量进场效果，省去 IntersectionObserver 的删减
-// 即动画始终在场，无需 JS 也可用，此处保留极简实现）。
-let cleanup = () => { }
+const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 
 onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
   onScroll()
-
-  const root = document.querySelector('.ss-home')
-  if (!root) return
-
-  // 进度条 / 卡片进场：当区块进入视口补一个 .reveal 类，触发 CSS 入场过渡。
-  const revealEls = Array.from(root.querySelectorAll('[data-reveal]'))
-  if (revealEls.length && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (e.isIntersecting) {
-          e.target.classList.add('reveal')
-          io.unobserve(e.target)
-        }
-      }
-    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.15 })
-    revealEls.forEach((el) => io.observe(el))
-    cleanup = () => { io.disconnect(); window.removeEventListener('scroll', onScroll) }
-  } else {
-    revealEls.forEach((el) => el.classList.add('reveal'))
-    cleanup = () => window.removeEventListener('scroll', onScroll)
-  }
 })
 
-onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll) })
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+})
 </script>
 
 <template>
   <div class="ss-home">
     <!-- Hero -->
     <section class="ss-section ss-hero">
+      <div class="ss-hero-light" aria-hidden="true"></div>
       <div class="ss-inner">
         <div class="ss-hero-tag">智能 STRM 媒体库管理系统</div>
         <h1 class="ss-h1">Smart<span class="accent">Strm</span></h1>
@@ -101,32 +70,38 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
         <div class="ss-tag">痛点</div>
         <h2 class="ss-h2">硬盘<span class="danger">告急</span></h2>
         <p class="ss-sub">4K 蓝光资源让 NAS 存储捉襟见肘<br />云盘资源丰富，却无法直接在私有媒体库中使用</p>
-        <div class="ss-problem-grid" data-reveal>
+        <div class="ss-problem-grid">
           <div class="ss-problem-item">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--vp-c-danger-1)" stroke-width="1.5">
-              <rect x="2" y="6" width="20" height="12" rx="3" />
-              <line x1="6" y1="10" x2="6" y2="14" />
-              <line x1="10" y1="10" x2="10" y2="14" />
-              <line x1="14" y1="10" x2="14" y2="14" />
-              <line x1="18" y1="10" x2="18" y2="14" />
-            </svg>
+            <div class="ss-problem-ico">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="2" y="6" width="20" height="12" rx="3" />
+                <line x1="6" y1="10" x2="6" y2="14" />
+                <line x1="10" y1="10" x2="10" y2="14" />
+                <line x1="14" y1="10" x2="14" y2="14" />
+                <line x1="18" y1="10" x2="18" y2="14" />
+              </svg>
+            </div>
             <h4>存储成本高</h4>
             <p>一块 2TB 硬盘动辄千元，面对不断增长的 4K 影库难以持续扩容</p>
           </div>
           <div class="ss-problem-item">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--vp-c-danger-1)" stroke-width="1.5">
-              <circle cx="12" cy="12" r="9" />
-              <polyline points="12 7 12 12 15 15" />
-            </svg>
+            <div class="ss-problem-ico">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15 15" />
+              </svg>
+            </div>
             <h4>入库效率低</h4>
             <p>手动下载、转移、归类，一部电影从发现到入库耗时漫长</p>
           </div>
           <div class="ss-problem-item">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--vp-c-danger-1)" stroke-width="1.5">
-              <path d="M4 14a6 6 0 0 1 12 0" />
-              <path d="M18 14a4 4 0 0 0-8" />
-              <line x1="12" y1="18" x2="12" y2="22" />
-            </svg>
+            <div class="ss-problem-ico">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M4 14a6 6 0 0 1 12 0" />
+                <path d="M18 14a4 4 0 0 0-8" />
+                <line x1="12" y1="18" x2="12" y2="22" />
+              </svg>
+            </div>
             <h4>带宽有瓶颈</h4>
             <p>多端同时播放，NAS 上传带宽成为瓶颈，卡顿缓冲体验差</p>
           </div>
@@ -140,7 +115,7 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
         <div class="ss-tag">工作原理</div>
         <h2 class="ss-h2">什么是 <span class="accent">.strm</span> ?</h2>
         <p class="ss-sub">STRM 文件是一个纯文本快捷方式，告诉媒体服务器真正的视频在哪里</p>
-        <div class="ss-code-editor" data-reveal>
+        <div class="ss-code-editor">
           <div class="ss-code-titlebar">
             <span class="ss-code-dot r"></span><span class="ss-code-dot y"></span><span class="ss-code-dot g"></span>
             <span class="ss-code-filename">流浪地球3.strm</span>
@@ -150,7 +125,7 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
             <div class="ss-code-line"><span class="ln">2</span><span class="ss-code-content"><span class="url"><span class="url-proto">https://</span><span class="url-domain">cdn.115.com</span><span class="url-path">/path/direct/</span><span class="url-file">流浪地球3.mkv</span></span></span></div>
           </div>
         </div>
-        <div class="ss-strm-explain" data-reveal>
+        <div class="ss-strm-explain">
           <div class="ss-explain-item">
             <h4 class="name accent-success">SmartStrm 的工作</h4>
             <p>扫描云盘目录，自动生成规范目录结构的 <span class="mono">.strm</span> 文件</p>
@@ -173,7 +148,7 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
         <div class="ss-tag">核心价值 · 01</div>
         <h2 class="ss-h2">硬盘<span class="accent">零压力</span></h2>
         <p class="ss-sub">不搬运视频流，只记录播放地址<br />一块小硬盘也能管理整个云盘影库</p>
-        <div class="ss-sz-showcase" data-reveal>
+        <div class="ss-sz-showcase">
           <div class="ss-sz-card ss-sz-source">
             <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--vp-c-danger-1)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="opacity:.55">
               <circle cx="12" cy="12" r="9" />
@@ -216,7 +191,7 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
         <div class="ss-tag">核心价值 · 02</div>
         <h2 class="ss-h2">入库<span class="accent">不等待</span></h2>
         <p class="ss-sub">无需下载视频文件到本地，直接从云盘生成入库<br />对比传统下载方式：</p>
-        <div class="ss-compare" data-reveal>
+        <div class="ss-compare">
           <div class="ss-compare-col">
             <span class="ss-vs-label ss-vs-old">传统方式</span>
             <h3 class="ss-compare-title danger">下载 → 存盘 → 入库</h3>
@@ -280,7 +255,7 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
         <h2 class="ss-h2">播放<span class="success">不转圈</span></h2>
         <p class="ss-sub">切换查看 SmartStrm 代理如何改变数据流向</p>
 
-        <div class="ss-flow-outer" data-reveal>
+        <div class="ss-flow-outer">
           <input type="radio" name="ssflow" id="ssf-trad" checked />
           <input type="radio" name="ssflow" id="ssf-smart" />
 
@@ -379,7 +354,7 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
             </svg>
           </div>
 
-          <div class="ss-flow-legend" data-reveal>
+          <div class="ss-flow-legend">
             <div class="fl-item fl-trad">
               <div class="fl-dot" style="background:var(--vp-c-danger-1)"></div>NAS 中转视频流，受限于上行带宽
             </div>
@@ -396,53 +371,65 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
       <div class="ss-inner">
         <h2 class="ss-h2">为什么选择 <span class="accent">SmartStrm</span></h2>
         <p class="ss-sub">覆盖云盘影音接入私有媒体库的链路功能</p>
-        <div class="ss-feat-grid" data-reveal>
+        <div class="ss-feat-grid">
           <div class="ss-feat-card">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--vp-c-brand-1)" stroke-width="1.5">
+            <div class="ss-feat-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <rect x="2" y="3" width="20" height="14" rx="2" />
               <line x1="8" y1="21" x2="16" y2="21" />
               <line x1="12" y1="17" x2="12" y2="21" />
             </svg>
+            </div>
             <h4>存储管理</h4>
             <p>多驱动聚合，灵活支持夸克、天翼、115、123、迅雷、光鸭等主流网盘</p>
           </div>
           <div class="ss-feat-card">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--vp-c-brand-1)" stroke-width="1.5">
+            <div class="ss-feat-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 16 14" />
             </svg>
+            </div>
             <h4>任务管理</h4>
             <p>灵活 Cron 定时，增量/全量生成，任务级插件实现高度自定义</p>
           </div>
           <div class="ss-feat-card">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--vp-c-brand-1)" stroke-width="1.5">
+            <div class="ss-feat-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
             </svg>
+            </div>
             <h4>存储浏览</h4>
             <p>内置文件浏览器，支持 TMDB 识别与目录批量重命名</p>
           </div>
           <div class="ss-feat-card">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--vp-c-brand-1)" stroke-width="1.5">
+            <div class="ss-feat-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <rect x="3" y="3" width="7" height="7" />
               <rect x="14" y="3" width="7" height="7" />
               <rect x="14" y="14" width="7" height="7" />
               <rect x="3" y="14" width="7" height="7" />
             </svg>
+            </div>
             <h4>插件管理</h4>
             <p>文件名修复、内容替换、提取视频封面等多项扩展能力</p>
           </div>
           <div class="ss-feat-card">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--vp-c-brand-1)" stroke-width="1.5">
+            <div class="ss-feat-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
               <path d="M13.73 21a2 2 0 0 1-3.46 0" />
             </svg>
+            </div>
             <h4>Webhook 联动</h4>
             <p>转存自动触发生成任务，Emby 删除同步删除远端文件，</p>
           </div>
           <div class="ss-feat-card">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--vp-c-brand-1)" stroke-width="1.5">
+            <div class="ss-feat-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <polyline points="13 2 3 14 12 14 11 22 21 10 12 10" />
             </svg>
+            </div>
             <h4>302 直链代理</h4>
             <p>Emby / Jellyfin / Plex / 飞牛影视 302 重定向播放</p>
           </div>
@@ -534,23 +521,20 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
 }
 
 .ss-home .ss-h1 {
-  font-size: clamp(2.8rem, 7vw, 6rem);
-  font-weight: 800;
+  font-size: clamp(2.6rem, 6.4vw, 5rem);
+  font-weight: 750;
   line-height: .96;
   letter-spacing: -.045em;
   color: var(--ss-text)
 }
 
 .ss-home .ss-h1 .accent {
-  background: linear-gradient(135deg, var(--ss-a), var(--ss-a2));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text
+  color: var(--ss-a)
 }
 
 .ss-home .ss-h2 {
-  font-size: clamp(1.9rem, 4.6vw, 4rem);
-  font-weight: 800;
+  font-size: clamp(1.75rem, 4.2vw, 3.2rem);
+  font-weight: 700;
   line-height: 1.1;
   letter-spacing: -.03em;
   color: var(--ss-text);
@@ -653,19 +637,14 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
   border: none;
   border-radius: 999px;
   cursor: pointer;
-  transition: transform .3s, box-shadow .3s;
+  transition: background-color .2s, transform .2s;
   text-decoration: none
-}
-
-.ss-home .ss-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px var(--ss-a-soft)
 }
 
 .ss-home .ss-btn-ghost {
   background: transparent;
   color: var(--ss-text);
-  border: 1.5px solid var(--ss-border)
+  border: 1px solid var(--ss-border)
 }
 
 .ss-home .ss-btn-ghost:hover {
@@ -690,11 +669,11 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
 }
 
 .ss-home .ss-hero-line {
-  width: 64px;
-  height: 3px;
-  background: linear-gradient(90deg, var(--ss-a), var(--ss-a2));
+  width: 44px;
+  height: 2px;
+  background: var(--ss-a);
   margin: 1.4rem auto;
-  border-radius: 2px
+  border-radius: 1px
 }
 
 .ss-home .ss-hero-desc {
@@ -842,7 +821,7 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
 }
 
 .ss-home .ss-code-body .url-proto {
-  color: #7ee787
+  color: #3f3f3f
 }
 
 .ss-home .ss-code-body .url-domain {
@@ -912,22 +891,8 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
 .ss-home .ss-sz-source {
   width: clamp(200px, 28vw, 320px);
   height: clamp(240px, 32vw, 360px);
-  background: color-mix(in srgb, var(--ss-red) 6%, transparent);
-  border: 2px solid color-mix(in srgb, var(--ss-red) 30%, transparent);
-  box-shadow: 0 0 60px color-mix(in srgb, var(--ss-red) 8%, transparent);
-  animation: ssPulse 3s ease-in-out infinite
-}
-
-@keyframes ssPulse {
-
-  0%,
-  100% {
-    box-shadow: 0 0 60px color-mix(in srgb, var(--ss-red) 8%, transparent)
-  }
-
-  50% {
-    box-shadow: 0 0 80px color-mix(in srgb, var(--ss-red) 16%, transparent)
-  }
+  background: var(--ss-bg);
+  border: 1px solid color-mix(in srgb, var(--ss-red) 26%, var(--ss-border))
 }
 
 .ss-home .ss-sz-source .sz-val {
@@ -1004,8 +969,8 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
 .ss-home .ss-sz-target {
   width: clamp(80px, 14vw, 100px);
   height: clamp(120px, 16vw, 140px);
-  border: 1.5px solid color-mix(in srgb, var(--ss-a) 25%, transparent);
-  background: color-mix(in srgb, var(--ss-a) 4%, transparent)
+  border: 1px solid var(--ss-border);
+  background: var(--ss-bg)
 }
 
 .ss-home .ss-sz-target .sz-fmt {
@@ -1133,7 +1098,7 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
   transition-delay: var(--delay, 0s)
 }
 
-.ss-home [data-reveal].reveal .ss-tl-bar-fill {
+.ss-home .ss-tl-bar-fill {
   width: 100%
 }
 
@@ -1236,7 +1201,7 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
   justify-content: center;
   margin-bottom: 1rem;
   background: var(--ss-bg);
-  border-radius: 999px;
+  border-radius: 8px;
   padding: 4px;
   border: 1px solid var(--ss-border);
   width: fit-content;
@@ -1249,10 +1214,10 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
   font-size: clamp(.6rem, .85vw, .72rem);
   font-weight: 500;
   padding: .45rem 1.3rem;
-  border-radius: 999px;
+  border-radius: 6px;
   cursor: pointer;
   color: var(--ss-text-2);
-  transition: all .35s;
+  transition: color .15s, background-color .15s;
   user-select: none;
   letter-spacing: .02em
 }
@@ -1277,7 +1242,7 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
   aspect-ratio: 1.64/1;
   max-height: 420px;
   margin: 0 auto;
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--ss-bg);
   border: 1px solid var(--ss-border);
   overflow: hidden
@@ -1511,14 +1476,11 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
 }
 
 .ss-home .ss-feat-card:hover {
-  border-color: color-mix(in srgb, var(--ss-a) 25%, transparent);
-  transform: translateY(-3px);
-  box-shadow: 0 8px 30px var(--ss-a-soft)
+  border-color: color-mix(in srgb, var(--ss-a) 45%, var(--ss-border))
 }
 
 .ss-home .ss-feat-card svg {
-  margin-bottom: .5rem;
-  opacity: .75
+  opacity: .9
 }
 
 .ss-home .ss-feat-card h4 {
@@ -1536,7 +1498,7 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
 
 /* ── CTA ── */
 .ss-home .ss-cta {
-  background: radial-gradient(ellipse at 50% 50%, var(--ss-a-soft), transparent 65%);
+  background: var(--ss-bg);
   padding-bottom: clamp(3rem, 8vw, 6rem)
 }
 
@@ -1582,17 +1544,6 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
 }
 
 /* ── Reveal on scroll ── */
-.ss-home [data-reveal] {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity .6s cubic-bezier(.16, 1, .3, 1), transform .6s cubic-bezier(.16, 1, .3, 1)
-}
-
-.ss-home [data-reveal].reveal {
-  opacity: 1;
-  transform: translateY(0)
-}
-
 /* ── Back to top ── */
 .ss-home .ss-to-top {
   position: fixed;
@@ -1612,8 +1563,7 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
   opacity: 0;
   transform: translateY(12px);
   pointer-events: none;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, .08);
-  transition: opacity .3s, transform .3s, border-color .2s, color .2s
+  transition: opacity .2s, transform .2s, border-color .15s, color .15s
 }
 
 .ss-home .ss-to-top.show {
@@ -1697,10 +1647,388 @@ onBeforeUnmount(() => { cleanup(); window.removeEventListener('scroll', onScroll
     animation: none !important;
     transition-duration: .01ms !important
   }
+}
 
-  .ss-home [data-reveal] {
-    opacity: 1;
-    transform: none
+/* ==========================================================================
+   Editorial finish — 克制的排版细节
+   原则：单一强调色，靠字重 / 留白 / 细线建立层次，动效只做状态反馈
+   ========================================================================== */
+.ss-home {
+  --ss-rule: var(--ss-divider);
+  overflow-x: clip;
+}
+
+/* 小节标签：等宽字距，无装饰 */
+.ss-home .ss-tag {
+  display: inline-block;
+  opacity: 1;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  color: var(--ss-text-3);
+  text-transform: uppercase;
+}
+
+/* 标题：去掉渐变，回到实色 + 单色强调 */
+.ss-home .ss-h1 .accent {
+  background: none;
+  color: var(--ss-a);
+}
+
+.ss-home .ss-hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .32rem .85rem;
+  border-radius: 999px;
+  border: 1px solid var(--ss-rule);
+  background: var(--ss-bg);
+  font-family: var(--ss-font);
+  font-size: .76rem;
+  font-weight: 500;
+  letter-spacing: .04em;
+  color: var(--ss-text-2);
+}
+
+.ss-home .ss-hero-desc strong.accent {
+  color: var(--ss-a);
+  font-weight: 700;
+}
+
+.ss-home .ss-hero-line {
+  width: 44px;
+  height: 2px;
+  background: var(--ss-a);
+  border-radius: 1px;
+}
+
+.ss-home .ss-stat strong {
+  color: var(--ss-a);
+}
+
+/* 按钮：实色 + 一次明确的 hover 状态，不做扫光 / 流动渐变 */
+.ss-home .ss-btn {
+  background: var(--ss-a);
+  color: #fff;
+  border-radius: 10px;
+  padding: .78rem 1.6rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+  transition: background-color .2s, transform .2s, box-shadow .2s;
+}
+
+.ss-home .ss-btn:hover {
+  background: var(--ss-a2);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--ss-a) 60%, transparent);
+}
+
+.ss-home .ss-btn:active {
+  transform: translateY(0);
+}
+
+.ss-home .ss-btn-ghost {
+  background: transparent;
+  color: var(--ss-text);
+  border: 1px solid var(--ss-border);
+  box-shadow: none;
+}
+
+.ss-home .ss-btn-ghost:hover {
+  background: var(--ss-bg);
+  border-color: var(--ss-a);
+  color: var(--ss-a);
+  box-shadow: none;
+}
+
+/* 卡片：统一平面系统，悬停只提亮边框 */
+.ss-home .ss-problem-item,
+.ss-home .ss-explain-item,
+.ss-home .ss-feat-card {
+  border-radius: 12px;
+  background: var(--ss-bg);
+  border: 1px solid var(--ss-rule);
+  transition: border-color .2s, background-color .2s;
+}
+
+.ss-home .ss-problem-item:hover,
+.ss-home .ss-explain-item:hover,
+.ss-home .ss-feat-card:hover {
+  border-color: color-mix(in srgb, var(--ss-a) 45%, var(--ss-rule));
+  box-shadow: none;
+  transform: none;
+}
+
+.ss-home .ss-problem-ico,
+.ss-home .ss-feat-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  color: var(--ss-a);
+  background: color-mix(in srgb, var(--ss-a) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ss-a) 16%, transparent);
+  transition: background-color .2s, color .2s, transform .2s;
+}
+
+.ss-home .ss-problem-ico {
+  color: var(--ss-red);
+  background: color-mix(in srgb, var(--ss-red) 8%, transparent);
+  border-color: color-mix(in srgb, var(--ss-red) 16%, transparent);
+}
+
+.ss-home .ss-feat-ico {
+  margin-bottom: .7rem;
+}
+
+.ss-home .ss-feat-card:hover .ss-feat-ico {
+  background: var(--ss-a);
+  color: #fff;
+  border-color: transparent;
+  transform: none;
+  box-shadow: none;
+}
+
+.ss-home .ss-feat-ico svg,
+.ss-home .ss-problem-ico svg {
+  margin: 0;
+  stroke: currentColor;
+}
+
+/* 徽章：平面标签 */
+.ss-home .ss-badge {
+  padding: .16rem .6rem;
+  border-radius: 6px;
+  font-size: .68rem;
+  transition: border-color .2s, color .2s;
+}
+
+.ss-home .ss-badge-cloud,
+.ss-home .ss-badge-server {
+  background: var(--vp-c-bg);
+  color: var(--ss-text-2);
+  border: 1px solid var(--ss-rule);
+}
+
+.ss-home .ss-badge-cloud:hover,
+.ss-home .ss-badge-server:hover {
+  border-color: var(--ss-a);
+  color: var(--ss-a);
+  transform: none;
+  box-shadow: none;
+  background: var(--vp-c-bg);
+}
+
+/* 流程画布 / 代码编辑器 / 演示卡：去掉辉光和渐变底 */
+.ss-home .ss-flow-canvas {
+  border-radius: 14px;
+  background: var(--ss-bg);
+  box-shadow: none;
+}
+
+.ss-home .ss-code-editor {
+  border-radius: 12px;
+  box-shadow: none;
+  backdrop-filter: none;
+  transition: border-color .2s;
+}
+
+.ss-home .ss-code-editor:hover {
+  transform: none;
+  border-color: color-mix(in srgb, var(--ss-a) 35%, var(--ss-border));
+  box-shadow: none;
+}
+
+.ss-home .ss-sz-target {
+  border-radius: 12px;
+  background: var(--ss-bg);
+  box-shadow: none;
+  transition: border-color .2s;
+}
+
+.ss-home .ss-sz-target:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--ss-a);
+}
+
+.ss-home .ss-sz-source {
+  border-radius: 16px;
+  transition: none;
+}
+
+.ss-home .ss-sz-source:hover {
+  transform: none;
+}
+
+.ss-home .ss-flow-tabs {
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.ss-home .ss-cta {
+  background: var(--ss-bg);
+  border-top: 1px solid var(--ss-rule);
+}
+
+.ss-home .ss-cta-title {
+  color: var(--ss-text);
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: currentColor;
+}
+
+.ss-home .ss-cta-logo {
+  width: 128px;
+  height: 128px;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+  transition: none;
+}
+
+.ss-home .ss-cta-logo:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.ss-home .ss-cta-mark {
+  width: auto;
+  height: auto;
+  margin-bottom: 1.4rem;
+}
+
+.ss-home .ss-to-top {
+  backdrop-filter: none;
+  background: var(--vp-c-bg);
+  border-radius: 10px;
+  transition: opacity .2s, transform .2s, border-color .2s, color .2s;
+}
+
+.ss-home .ss-to-top:hover {
+  transform: none;
+  box-shadow: none;
+  color: var(--ss-a);
+  border-color: var(--ss-a);
+}
+
+/* 动效降级：跟随系统设置 */
+@media (prefers-reduced-motion: reduce) {
+  .ss-home * {
+    animation: none !important;
+    transition: none !important
+  }
+}
+
+/* ==========================================================================
+   Focus — 强对比焦点
+   - 强调色只用于状态；主操作使用墨色 / 近白实心胶囊
+   - 首屏顶部一层从导航下方自然延展的品牌色光，和导航栏融为一体
+   ========================================================================== */
+.ss-home {
+  --ss-cyan: #0a9fe0;
+  --ss-violet: #6b58c9;
+}
+
+.dark .ss-home {
+  --ss-cyan: #3fb4ee;
+  --ss-violet: #9a8ce6;
+}
+
+.ss-home .ss-hero {
+  position: relative;
+  isolation: isolate;
+  padding-bottom: clamp(3rem, 7vw, 5rem);
+}
+
+/* 顶部光：从视口最上沿（导航栏背后）铺满横向并向下渐隐，
+   导航透明时与光晕同一张底，不出现接缝 */
+.ss-home .ss-hero-light {
+  position: absolute;
+  top: calc(-1 * var(--vp-nav-height));
+  left: 0;
+  right: 0;
+  height: calc(100% + var(--vp-nav-height) + 80px);
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 52% at 50% 12%, color-mix(in srgb, var(--ss-a) 24%, transparent) 0%, transparent 70%),
+    radial-gradient(48% 36% at 50% 34%, color-mix(in srgb, var(--ss-cyan) 11%, transparent) 0%, transparent 72%);
+}
+
+:root:not(.dark) .ss-home .ss-hero-light {
+  background:
+    radial-gradient(72% 46% at 50% 14%, color-mix(in srgb, var(--ss-a) 10%, transparent) 0%, transparent 72%),
+    radial-gradient(52% 32% at 50% 32%, color-mix(in srgb, var(--ss-cyan) 6%, transparent) 0%, transparent 72%);
+}
+
+/* 首页顶部：导航栏完全透明，光晕从背后透出 */
+.ss-theme-root.is-home-page .VPNavBar.top,
+.ss-theme-root.is-home-page .VPNavBar.top .content-body {
+  background-color: transparent !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 页面向下滚动后：导航恢复半透明底，保持可读 */
+.ss-theme-root.is-home-page.is-scrolled .VPNavBar.top .content-body {
+  background-color: var(--ss-nav-bg) !important;
+  backdrop-filter: saturate(1.4) blur(10px);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+}
+
+.ss-home .ss-hero-btns {
+  margin-bottom: clamp(1rem, 2vw, 1.5rem);
+}
+
+/* 主按钮：墨色实心胶囊（浅色）= 近白实心胶囊（深色） */
+.ss-home .ss-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .82rem 1.75rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--vp-c-neutral);
+  color: var(--vp-c-neutral-inverse);
+  font-family: var(--ss-font);
+  font-weight: 650;
+  font-size: clamp(.88rem, 1.1vw, .98rem);
+  letter-spacing: .01em;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background-color .18s, color .18s, border-color .18s, transform .12s;
+}
+
+.ss-home .ss-btn:hover {
+  background: var(--ss-a);
+  color: #fff;
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+.ss-home .ss-btn:active {
+  transform: translateY(0);
+}
+
+.ss-home .ss-btn-ghost {
+  background: transparent;
+  color: var(--ss-text);
+  border-color: var(--ss-border);
+}
+
+.ss-home .ss-btn-ghost:hover {
+  background: transparent;
+  color: var(--ss-text);
+  border-color: var(--ss-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-home .ss-btn {
+    transition: none;
   }
 }
 </style>
